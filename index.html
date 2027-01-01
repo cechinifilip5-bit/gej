@@ -3,254 +3,257 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Flipper Zero</title>
+<title>Fabryka Agentów AI</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-  html, body {
-    width: 100%; height: 100%; background: #101216;
-    font-family: "Courier New", Courier, monospace;
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden; touch-action: manipulation;
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b0e14; color: #eef2ff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: max(16px, env(safe-area-inset-top)) 14px 40px;
+    max-width: 680px; margin: 0 auto;
   }
-  .flipper {
-    width: min(94vw, 390px);
-    background: linear-gradient(155deg, #f8f9fb, #d5d9e0);
-    border-radius: 34px; padding: 18px 18px 24px;
-    border: 3px solid #c2c7d0;
-    box-shadow: 0 24px 55px rgba(0,0,0,0.75), inset 0 2px 4px rgba(255,255,255,0.9);
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.4px; }
+  h1 span { color: #38bdf8; }
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35);
   }
-  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 4px; }
-  .logo { font-weight: 900; font-size: 14px; letter-spacing: 2px; color: #ff7700; }
-  .led-box { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 900; color: #555; }
-  .led { width: 12px; height: 12px; border-radius: 50%; background: #2b2b2b; border: 2px solid #888; }
-  .led.ir   { background: #ff1744; box-shadow: 0 0 12px #ff1744; }
-  .led.ble  { background: #00b0ff; box-shadow: 0 0 12px #00b0ff; }
-  .led.wifi { background: #ff9100; box-shadow: 0 0 12px #ff9100; }
-  .led.sub  { background: #00e676; box-shadow: 0 0 12px #00e676; }
 
-  .bezel { background: #181a1f; border-radius: 16px; padding: 10px; }
-  .lcd {
-    width: 100%; height: 215px; background: #ff8c1a;
-    background-image: linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),
-                      linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px);
-    background-size: 3px 3px;
-    border-radius: 8px; border: 3px solid #241404; color: #140c02;
-    padding: 8px 10px; display: flex; flex-direction: column; overflow: hidden;
-    box-shadow: inset 0 0 16px rgba(0,0,0,0.28);
+  .card {
+    background: #141923; border: 1px solid #242c3d; border-radius: 16px;
+    padding: 14px; margin-bottom: 14px;
   }
-  .bar-top, .bar-bot { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 900; }
-  .bar-top { border-bottom: 2px solid #140c02; padding-bottom: 3px; margin-bottom: 6px; }
-  .bar-bot { border-top: 2px solid #140c02; padding-top: 3px; margin-top: 4px; }
-  .screen { flex: 1; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  label { display: block; font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 6px; }
+  input, textarea, select {
+    width: 100%; background: #0c1018; color: #fff; border: 1px solid #2a3449;
+    border-radius: 12px; padding: 11px 12px; font-size: 15px; outline: none; font-family: inherit;
+  }
+  input:focus, textarea:focus, select:focus { border-color: #38bdf8; }
+  textarea { min-height: 78px; resize: vertical; }
 
-  ul { list-style: none; display: flex; flex-direction: column; gap: 3px; }
-  li { padding: 4px 6px; font-size: 12.5px; font-weight: 900; border-radius: 4px; display: flex; justify-content: space-between; }
-  li.sel { background: #140c02; color: #ff8c1a; }
+  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .preset-btn {
+    background: #0c1018; color: #cbd5e1; border: 1px solid #2a3449;
+    border-radius: 12px; padding: 10px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .preset-btn.active { background: rgba(56,189,248,0.16); border-color: #38bdf8; color: #fff; }
 
-  .ascii { font-size: 11px; line-height: 1.15; font-weight: 900; white-space: pre; text-align: center; }
-  .log { font-size: 11.5px; font-weight: 800; line-height: 1.38; flex: 1; }
-  .pwrap { width: 100%; height: 14px; border: 2px solid #140c02; padding: 1px; margin-top: 6px; }
-  .pbar { height: 100%; width: 0%; background: #140c02; transition: width 0.1s linear; }
+  .run-btn {
+    width: 100%; padding: 14px; border: none; border-radius: 14px; margin-top: 12px;
+    background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04111d;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .run-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  .controls { margin-top: 22px; display: flex; justify-content: space-between; align-items: center; padding: 0 6px; }
-  .dpad {
-    width: 168px; height: 168px; background: #edf0f4; border-radius: 50%;
-    position: relative; border: 2px solid #cbd0d8;
-    box-shadow: 0 6px 15px rgba(0,0,0,0.18), inset 0 2px 5px rgba(255,255,255,0.9);
+  .pipeline { display: flex; flex-direction: column; gap: 12px; }
+  .agent-card {
+    background: #141923; border: 1px solid #242c3d; border-radius: 16px; padding: 14px;
+    transition: border-color 0.2s;
   }
-  .btn {
-    position: absolute; border: none; background: #dfe3ea; color: #222;
-    font-weight: 900; font-size: 18px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  .agent-card.working { border-color: #facc15; box-shadow: 0 0 18px rgba(250,204,21,0.12); }
+  .agent-card.done    { border-color: #22c55e; }
+  .agent-card.error   { border-color: #ef4444; }
+
+  .agent-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .agent-name { font-size: 14px; font-weight: 800; }
+  .agent-status { font-size: 11px; font-weight: 700; color: #64748b; }
+  .working .agent-status { color: #facc15; }
+  .done .agent-status    { color: #22c55e; }
+  .error .agent-status   { color: #ef4444; }
+
+  .agent-out {
+    background: #0c1018; border-radius: 10px; padding: 10px 12px;
+    font-size: 13.5px; line-height: 1.5; color: #e2e8f0;
+    white-space: pre-wrap; word-break: break-word; min-height: 44px;
   }
-  .btn:active, .back:active { background: #ff7700; color: #fff; transform: scale(0.94); }
-  .up    { top: 10px; left: 54px; width: 60px; height: 46px; }
-  .down  { bottom: 10px; left: 54px; width: 60px; height: 46px; }
-  .left  { left: 10px; top: 54px; width: 46px; height: 60px; }
-  .right { right: 10px; top: 54px; width: 46px; height: 60px; }
-  .ok {
-    top: 54px; left: 54px; width: 60px; height: 60px; border-radius: 50%;
-    background: #ff7700; color: #fff; font-size: 14px;
-    box-shadow: 0 4px 10px rgba(255,119,0,0.45);
+  .copy-btn {
+    margin-top: 8px; background: #1e2636; color: #cbd5e1; border: 1px solid #334155;
+    border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    display: none;
   }
-  .side { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .back {
-    width: 74px; height: 74px; border-radius: 50%; background: #edf0f4;
-    border: 3px solid #cbd0d8; font-size: 24px; font-weight: 900; color: #222; cursor: pointer;
-  }
-  .blbl { font-size: 11px; font-weight: 900; color: #666; }
+  .done .copy-btn { display: inline-block; }
+  .hint { font-size: 11.5px; color: #64748b; margin-top: 6px; }
+  .hint a { color: #38bdf8; text-decoration: none; }
 </style>
 </head>
 <body>
-<div class="flipper">
-  <div class="top">
-    <div class="logo">FLIPPER ZERO</div>
-    <div class="led-box"><span id="ledTxt">IDLE</span><div class="led" id="led"></div></div>
-  </div>
-  <div class="bezel">
-    <div class="lcd">
-      <div class="bar-top"><span id="title">FLIPPER ZERO</span><span>BT | IR | 99%</span></div>
-      <div class="screen" id="screen"></div>
-      <div class="bar-bot"><span id="fLeft">OK: Menu</span><span id="fRight">BACK: Cofnij</span></div>
-    </div>
-  </div>
-  <div class="controls">
-    <div class="dpad">
-      <button class="btn up" id="bUp">▲</button>
-      <button class="btn down" id="bDown">▼</button>
-      <button class="btn left" id="bLeft">◀</button>
-      <button class="btn right" id="bRight">▶</button>
-      <button class="btn ok" id="bOk">OK</button>
-    </div>
-    <div class="side">
-      <button class="back" id="bBack">↩</button>
-      <div class="blbl">BACK</div>
-    </div>
-  </div>
+
+<header>
+  <h1>FABRYKA <span>AI</span></h1>
+  <div class="pill" id="keyBadge">3 AGENTÓW</div>
+</header>
+
+<div class="card" id="keyCard">
+  <label for="apiKey">Klucz Google Gemini API (zapisuje się w Twoim telefonie)</label>
+  <input id="apiKey" type="password" placeholder="AIzaSy...">
+  <div class="hint">Darmowy klucz weźmiesz w 30 s z <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a></div>
 </div>
 
+<div class="card">
+  <label>Wybierz linię produkcyjną</label>
+  <div class="presets">
+    <button class="preset-btn active" onclick="selectPreset('tiktok', this)">🎬 TikTok / Shorts</button>
+    <button class="preset-btn" onclick="selectPreset('biznes', this)">💼 Biznes / Apka</button>
+    <button class="preset-btn" onclick="selectPreset('nauka', this)">🧠 Projekt / Nauka</button>
+  </div>
+
+  <label for="topic">Temat / Zlecenie dla fabryki</label>
+  <textarea id="topic" placeholder="Np. Filmik o tym jak działają auta do driftu..."></textarea>
+
+  <button class="run-btn" id="runBtn" onclick="startFactory()">URUCHOM TAŚMĘ AI ▶</button>
+</div>
+
+<div class="pipeline" id="pipeline"></div>
+
 <script>
-let audioCtx = null;
-function beep(freq = 850, dur = 0.04) {
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'square'; o.frequency.value = freq; g.gain.value = 0.04;
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
-}
-
-const elScreen = document.getElementById('screen');
-const elTitle = document.getElementById('title');
-const elLeft = document.getElementById('fLeft');
-const elRight = document.getElementById('fRight');
-const elLed = document.getElementById('led');
-const elLedTxt = document.getElementById('ledTxt');
-
-let view = 'home', idx = 0, sub = 0, timer = null;
-
-const menu = [
-  { id: 'tv',   name: 'Wyłącz TV (TV-B-Gone)', tag: 'IR' },
-  { id: 'ble',  name: 'Ban Telefonu (BLE)',    tag: 'BT' },
-  { id: 'wifi', name: 'Wyrzuć z Wi-Fi',        tag: 'WF' },
-  { id: 'sub',  name: 'Sub-GHz (Bramy/Pilot)', tag: 'RF' }
-];
-
-const items = {
-  tv:   ['WSZYSTKIE TV (AUTO)', 'Samsung Smart TV', 'LG WebOS / OLED', 'Sony Bravia', 'TCL / Philips'],
-  ble:  ['iPhone Crash / AirPods', 'Android Fast Pair', 'Samsung Popups', 'ZABLOKUJ WSZYSTKIE'],
-  wifi: ['iPhone (A4:83:E7)', 'Samsung (B8:27:EB)', 'Xiaomi (7C:49:EB)', 'WSZYSTKIE TELEFONY'],
-  sub:  ['433.92 MHz (Bramy)', '868.35 MHz (Szlabany)', '315.00 MHz (Piloty)']
-};
-
-function setLed(c, t) {
-  elLed.className = 'led' + (c ? ' ' + c : '');
-  elLedTxt.textContent = t;
-}
-
-function stopRun() {
-  if (timer) { clearInterval(timer); timer = null; }
-  setLed('', 'IDLE');
-}
-
-function renderList(arr, selected) {
-  return '<ul>' + arr.map((x, i) => {
-    const label = x.name || x;
-    const tag = x.tag ? `<span>[${x.tag}]</span>` : '';
-    return `<li class="${i === selected ? 'sel' : ''}"><span>${i === selected ? '>' : ' '} ${label}</span>${tag}</li>`;
-  }).join('') + '</ul>';
-}
-
-function render() {
-  if (view === 'home') {
-    elTitle.textContent = 'FLIPPER ZERO';
-    elLeft.textContent = 'OK: Menu';
-    elRight.textContent = 'GOTOWY';
-    elScreen.innerHTML = `<div class="ascii">   __\n.-'  '-.\n/ o  o \\\n|  __  |\n\\ '==' /\n '----'</div>
-      <div style="text-align:center;font-size:12px;font-weight:900;">Naciśnij OK aby wejść</div>`;
-  } else if (view === 'menu') {
-    elTitle.textContent = 'MENU GŁÓWNE';
-    elLeft.textContent = 'OK: Otwórz';
-    elRight.textContent = 'BACK: Ekran';
-    elScreen.innerHTML = renderList(menu, idx);
-  } else {
-    elTitle.textContent = menu[idx].name.toUpperCase();
-    elLeft.textContent = 'OK: START';
-    elRight.textContent = 'BACK: Menu';
-    elScreen.innerHTML = renderList(items[view], sub);
-  }
-}
-
-function startAction(type, target) {
-  view = 'run';
-  elLeft.textContent = 'Aktywne...';
-  elRight.textContent = 'BACK: Stop';
-  elScreen.innerHTML = `<div class="log" id="rlog">Cel: ${target}<br>> Start modułu...</div>
-    <div class="pwrap"><div class="pbar" id="rbar"></div></div>`;
-  let p = 0;
-
-  timer = setInterval(() => {
-    p += 12;
-    const log = document.getElementById('rlog');
-    const bar = document.getElementById('rbar');
-    if (type === 'tv') {
-      setLed(p % 24 === 0 ? 'ir' : '', 'TX IR');
-      beep(1500, 0.03);
-      bar.style.width = Math.min(p, 100) + '%';
-      log.innerHTML = `Cel: ${target}<br>> Kod: 0x${Math.floor(Math.random()*999999).toString(16).toUpperCase()}<br>> 38 kHz | Moc MAX<br>` +
-        (p >= 100 ? '<b>[✓] WYŁĄCZENIE WYSŁANE!</b>' : '> Wysyłanie sygnału IR...');
-      if (p >= 100) { stopRun(); beep(1900, 0.12); }
-    } else if (type === 'ble') {
-      setLed(p % 24 === 0 ? 'ble' : '', 'BLE TX');
-      bar.style.width = ((p * 3) % 100) + '%';
-      log.innerHTML = `Tryb: ${target}<br>> Pakiety BLE: <b>${p * 2}</b><br>> <b>ZALEWANIE OKIENKAMI!</b>`;
-    } else if (type === 'wifi') {
-      setLed(p % 24 === 0 ? 'wifi' : '', 'DEAUTH');
-      bar.style.width = Math.min(p, 100) + '%';
-      log.innerHTML = `Cel: ${target}<br>> Ramki Deauth: <b>${p * 2}</b><br>` +
-        (p >= 100 ? '<b>[!] ROZŁĄCZONO Z WI-FI</b>' : '> Zrywanie połączenia...');
-    } else {
-      setLed(p % 24 === 0 ? 'sub' : '', 'RF TX');
-      beep(1100, 0.03);
-      bar.style.width = Math.min(p, 100) + '%';
-      log.innerHTML = `Pasmo: ${target}<br>> Klucz: 0x9F4A2C<br>` +
-        (p >= 100 ? '<b>[✓] SYGNAŁ RF WYSŁANY!</b>' : '> Transmisja RF...');
-      if (p >= 100) { stopRun(); beep(1700, 0.1); }
+const PRESETS = {
+  tiktok: [
+    {
+      name: "1. Agent Strateg (Hooki i Kąt)",
+      sys: "Jesteś strategiem viralowych filmów TikTok/Reels/Shorts. Piszesz po polsku, krótko i konkretnie.",
+      buildPrompt: (topic) => `Temat: ${topic}\n\nWymyśl 3 mocne hooki (pierwsze 3 sekundy filmu) oraz wybierz najlepszy pomysł na viralową strukturę filmu (30-45 sek).`
+    },
+    {
+      name: "2. Agent Scenarzysta",
+      sys: "Jesteś scenarzystą krótkich form wideo. Piszesz dynamiczny, naturalny scenariusz po polsku z podziałem na ujęcia i tekst lektora.",
+      buildPrompt: (topic, prev) => `Temat: ${topic}\n\nStrategia od Agenta 1:\n${prev[0]}\n\nNapisz gotowy, pełny scenariusz wideo krok po kroku (co widać na ekranie + co mówić słowo w słowo).`
+    },
+    {
+      name: "3. Agent Marketing (Tytuł, Opis, Tagi)",
+      sys: "Jesteś specjalistą od zasięgów w social media. Piszesz zwięźle po polsku.",
+      buildPrompt: (topic, prev) => `Scenariusz od Agenta 2:\n${prev[1]}\n\nStwórz:\n1) 3 klikalne tytuły\n2) Gotowy opis pod film (z wezwaniem do komentarza)\n3) 8 trafnych hashtagów.`
     }
-  }, 200);
-}
-
-function move(dir) {
-  beep(dir < 0 ? 780 : 680);
-  if (view === 'menu') idx = (idx + dir + menu.length) % menu.length;
-  else if (items[view]) sub = (sub + dir + items[view].length) % items[view].length;
-  else return;
-  render();
-}
-
-document.getElementById('bUp').onclick = () => move(-1);
-document.getElementById('bLeft').onclick = () => move(-1);
-document.getElementById('bDown').onclick = () => move(1);
-document.getElementById('bRight').onclick = () => move(1);
-
-document.getElementById('bOk').onclick = () => {
-  beep(1050);
-  if (view === 'home') { view = 'menu'; idx = 0; render(); }
-  else if (view === 'menu') { view = menu[idx].id; sub = 0; render(); }
-  else if (items[view]) startAction(view, items[view][sub]);
+  ],
+  biznes: [
+    {
+      name: "1. Agent Pomysłodawca",
+      sys: "Jesteś założycielem startupów. Piszesz po polsku konkretnie, bez lania wody.",
+      buildPrompt: (topic) => `Pomysł/branża: ${topic}\n\nZaprojektuj konkretny produkt/aplikację: jaki problem rozwiązuje, kto jest klientem i jak na tym zarabiać.`
+    },
+    {
+      name: "2. Agent Architekt MVP",
+      sys: "Jesteś architektem produktu (Product Manager). Piszesz po polsku listą konkretów.",
+      buildPrompt: (topic, prev) => `Koncepcja od Agenta 1:\n${prev[0]}\n\nRozpisz minimalną wersję produktu (MVP) do zbudowania w weekend: 5 kluczowych funkcji, ekrany aplikacji i sugerowane technologie.`
+    },
+    {
+      name: "3. Agent Copywriter (Sprzedaż)",
+      sys: "Jesteś copywriterem stron sprzedażowych. Piszesz krótko i przekonująco po polsku.",
+      buildPrompt: (topic, prev) => `Produkt od Agenta 1 i 2:\n${prev[0]}\n\n${prev[1]}\n\nNapisz:\n1) Chwytliwą nazwę i slogan\n2) Nagłówek na stronę główną\n3) Krótki post promocyjny do wrzucenia w sieci.`
+    }
+  ],
+  nauka: [
+    {
+      name: "1. Agent Badacz (Plan)",
+      sys: "Jesteś mentorem edukacyjnym. Piszesz jasno po polsku.",
+      buildPrompt: (topic) => `Temat: ${topic}\n\nRozbij ten temat na 5 najważniejszych zagadnień od podstaw do poziomu zaawansowanego.`
+    },
+    {
+      name: "2. Agent Nauczyciel (Proste Wyjaśnienie)",
+      sys: "Wyjaśniasz trudne tematy prostym językiem i na przykładach z życia. Piszesz po polsku.",
+      buildPrompt: (topic, prev) => `Plan od Agenta 1:\n${prev[0]}\n\nWytłumacz każde z tych zagadnień prosto, krótko i na konkretnym przykładzie.`
+    },
+    {
+      name: "3. Agent Egzaminator (Ściąga + Quiz)",
+      sys: "Tworzysz zwięzłe notatki powtórkowe i krótkie testy po polsku.",
+      buildPrompt: (topic, prev) => `Materiał od Agenta 2:\n${prev[1]}\n\nZrób:\n1) Mini-ściągę w 5 punktach\n2) 3 pytania testowe (A/B/C) z kluczem odpowiedzi na samym dole.`
+    }
+  ]
 };
 
-document.getElementById('bBack').onclick = () => {
-  beep(450, 0.06);
-  stopRun();
-  if (view === 'run') { view = menu[idx].id; render(); }
-  else if (view === 'menu') { view = 'home'; render(); }
-  else if (view !== 'home') { view = 'menu'; render(); }
-};
+let currentPreset = 'tiktok';
+const keyInput = document.getElementById('apiKey');
+keyInput.value = localStorage.getItem('gemini_factory_key') || '';
+keyInput.addEventListener('input', () => localStorage.setItem('gemini_factory_key', keyInput.value.trim()));
 
-render();
+fetch('/api/status').then(r => r.json()).then(d => {
+  if (d.has_server_key) {
+    document.getElementById('keyCard').style.display = 'none';
+    document.getElementById('keyBadge').textContent = 'KLUCZ SERWERA ✓';
+  }
+}).catch(() => {});
+
+function selectPreset(id, btn) {
+  currentPreset = id;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderEmptyCards();
+}
+
+function renderEmptyCards() {
+  const pipe = document.getElementById('pipeline');
+  pipe.innerHTML = PRESETS[currentPreset].map((ag, i) => `
+    <div class="agent-card" id="card-${i}">
+      <div class="agent-head">
+        <div class="agent-name">${ag.name}</div>
+        <div class="agent-status" id="st-${i}">CZEKA</div>
+      </div>
+      <div class="agent-out" id="out-${i}">Gotowy do pracy...</div>
+      <button class="copy-btn" onclick="copyOut(${i}, this)">📋 Kopiuj wynik</button>
+    </div>
+  `).join('');
+}
+
+function copyOut(i, btn) {
+  const txt = document.getElementById(`out-${i}`).textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    btn.textContent = '✓ Skopiowano!';
+    setTimeout(() => btn.textContent = '📋 Kopiuj wynik', 1400);
+  });
+}
+
+async function startFactory() {
+  const topic = document.getElementById('topic').value.trim();
+  const apiKey = keyInput.value.trim();
+  if (!topic) { alert('Wpisz temat zadania!'); return; }
+
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true;
+  btn.textContent = 'FABRYKA PRACUJE...';
+  renderEmptyCards();
+
+  const agents = PRESETS[currentPreset];
+  const outputs = [];
+
+  for (let i = 0; i < agents.length; i++) {
+    const card = document.getElementById(`card-${i}`);
+    const st = document.getElementById(`st-${i}`);
+    const out = document.getElementById(`out-${i}`);
+
+    card.className = 'agent-card working';
+    st.textContent = 'PRACUJE...';
+    out.textContent = 'Generowanie odpowiedzi AI...';
+
+    try {
+      const res = await fetch('/api/agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          api_key: apiKey,
+          system_prompt: agents[i].sys,
+          user_prompt: agents[i].buildPrompt(topic, outputs)
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Błąd agenta');
+
+      outputs.push(data.output);
+      card.className = 'agent-card done';
+      st.textContent = 'GOTOWE ✓';
+      out.textContent = data.output;
+    } catch (err) {
+      card.className = 'agent-card error';
+      st.textContent = 'BŁĄD';
+      out.textContent = 'Błąd: ' + err.message;
+      break;
+    }
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'URUCHOM TAŚMĘ AI ▶';
+}
+
+renderEmptyCards();
 </script>
 </body>
 </html>
